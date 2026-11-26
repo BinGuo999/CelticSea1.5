@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/06.-Lateral-Boundary-Conditions/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>06. Lateral boundary conditions - Celtic Sea 1.5 km NEMO Model</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "06. Lateral boundary conditions";
+        var mkdocs_page_input_path = "06.-Lateral-Boundary-Conditions.md";
+        var mkdocs_page_url = "/CelticSea1.5/06.-Lateral-Boundary-Conditions/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> Celtic Sea 1.5 km NEMO Model
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Model building</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../01.-XIOS-compilation/">01. XIOS compilation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../02.-Compile-NEMO/">02. Compile NEMO</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../03.-Run-the-model/">03. Run the model</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../04.-NEMO-tools-compilation/">04. NEMO tools compilation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../05.-Build-domain-configuration-file/">05. Build domain configuration file</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">06. Lateral boundary conditions</a>
+    <ul class="current">
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../07.Initial-Condition/">07. Initial condition</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../08.Surface-Forcing/">08. Surface forcing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../09.River-Forcing/">09. River forcing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../11.-Shortcut-for-experienced-NEMO-users-%28for-NOC-people%29/">11. Shortcut for experienced NEMO users (for NOC people)</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">Celtic Sea 1.5 km NEMO Model</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Model building</li>
+      <li class="breadcrumb-item active">06. Lateral boundary conditions</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/06.-Lateral-Boundary-Conditions.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <!-- WIKIDOC PDFONLY
+<h1>###_WIKIDOC_TITLE_###</h1>
+WIKIDOC PDFONLY -->
+
+<p>The lateral  boundary of CelticSea1.5 model is generated through <a href="https://github.com/NOC-MSM/pyBDY">pyBDY</a> tool.  There are two parts of boundary forcing:</p>
+<table>
+<thead>
+<tr>
+<th>Boundary forcing</th>
+<th>Source</th>
+<th>What the files contain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tides</td>
+<td>FES2014 (or TPXO)</td>
+<td>Tidal harmonics information</td>
+</tr>
+<tr>
+<td>Time-varying ocean conditions</td>
+<td>AMM7 reanalysis (or other parent model results that can provide boudanry information)</td>
+<td>Temperature, salinity, sea level and currents</td>
+</tr>
+</tbody>
+</table>
+<p>The general steps follow the <a href="https://noc-msm.github.io/pyBDY/">pyBDY documentation</a> and the <a href="https://github.com/JMMP-Group/SEVERN-SWOT/wiki/04.-Make-tidal-boundary-conditions">SEVERN-SWOT tidal boundary guide</a>. Note the SEVERN-SWOT guide uses the older name, PyNEMO. </p>
+<h3 id="1-install-pybdy">1. Install pyBDY</h3>
+<p>From a checkout of pyBDY, create the Conda environment and install the package. The environment file specifies Python 3.9. The NcML reader also needs Java. <a href="https://github.com/NOC-MSM/pyBDY">pyBDY repository</a></p>
+<pre><code class="language-bash">conda env create -n pybdy -f environment.yml
+conda activate pybdy
+python -m pip install -e .
+pybdy -h
+</code></pre>
+<p>The NcML reader needs Java. Set <code>JAVA_HOME</code> to the Java installation directory and <code>JVM_PATH</code> to its <code>libjvm.so</code> file. The example below uses the paths from the JASMIN workflow. Adjust them for your system.</p>
+<pre><code class="language-bash">export JAVA_HOME=/usr/lib/jvm/jre-17-openjdk
+export JVM_PATH=&quot;$JAVA_HOME/lib/server/libjvm.so&quot;
+</code></pre>
+<h3 id="2-prepare-the-input-files">2. Prepare the input files</h3>
+<p>The following files are used in my pyBDY workflows, but there are other ways to provide the required variables and information for pyBDY. </p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AMM7_domain_cfg.nc</code></td>
+<td>The AMM7 domain_cfg, including horizontal and vertical grid information.</td>
+</tr>
+<tr>
+<td><code>mesh_mask_from_AMM7.nc</code></td>
+<td>The wet-cell mask for the parent grid.</td>
+</tr>
+<tr>
+<td><code>domain_cfg.nc</code></td>
+<td>The CelticSea1.5 grid.</td>
+</tr>
+<tr>
+<td><code>bathy_meter.nc</code></td>
+<td>The CelticSea1.5 bathymetry.</td>
+</tr>
+<tr>
+<td><code>bdy_mask.nc</code></td>
+<td>The mask defining where the open boundaries are placed. For more information about how to generate this please refer to <a href="https://github.com/JMMP-Group/SEVERN-SWOT/wiki/04.-Make-tidal-boundary-conditions">SEVERN-SWOT wiki.</a></td>
+</tr>
+<tr>
+<td><code>grid_name_map_sco.json</code></td>
+<td>The names of the grid variables that pyBDY reads from the parent and target files.</td>
+</tr>
+<tr>
+<td><code>CMEMS.ncml</code></td>
+<td>A text file telling pyBDY where to find the AMM7 ocean data and how to combine the T, U and V files in time.</td>
+</tr>
+</tbody>
+</table>
+<p>The grid settings in the current namelist are:</p>
+<pre><code class="language-fortran">sn_src_zgr_type = 'sco'
+sn_dst_zgr_type = 'sco'
+sn_src_hgr = './AMM7_domain_cfg.nc'
+sn_src_zgr = './AMM7_domain_cfg.nc'
+sn_dst_hgr = './domain_cfg.nc'
+sn_dst_zgr = './domain_cfg.nc'
+sn_src_msk = './mesh_mask_from_AMM7.nc'
+sn_bathy = './bathy_meter.nc'
+sn_nme_map = './grid_name_map_sco.json'
+sn_src_dir = './CMEMS.ncml'
+</code></pre>
+<p>Here, <code>src</code> means the parent/source grid and <code>dst</code> means the child/target grid. The <code>sco</code> setting means sigma or hybrid vertical coordinates, where layer depths can vary from place to place. These settings describe the grid files supplied to pyBDY. If the input data or grid files are changed, check that their depths and variable names still agree with these settings.</p>
+<h4 id="the-boundary-mask">The boundary mask</h4>
+<p>The <code>mask</code> variable in <code>bdy_mask.nc</code> uses three values:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-1</code></td>
+<td>Outside the active domain, next to an open boundary.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Wet cells inside the active domain.</td>
+</tr>
+<tr>
+<td><code>0</code></td>
+<td>Land or a closed part of the boundary.</td>
+</tr>
+</tbody>
+</table>
+<p>pyBDY places the open boundary at the interface between <code>-1</code> and <code>1</code>. The relaxation zone extends into the active domain. There is a detailed mask method described in the <a href="https://github.com/JMMP-Group/SEVERN-SWOT/wiki/04.-Make-tidal-boundary-conditions">SEVERN-SWOT guide</a>.</p>
+<h4 id="the-cmemsncml-file">The <code>CMEMS.ncml</code> file</h4>
+<p>Set the three <code>location</code> paths in <code>CMEMS.ncml</code> to the directory containing the daily AMM7 files. Each scan reads files directly in that directory (<code>subdirs="false"</code>). NcML joins the files for each grid along <code>time_counter</code> and combines the T, U, and V datasets.</p>
+<table>
+<thead>
+<tr>
+<th>Files matched by <code>CMEMS.ncml</code></th>
+<th>Source variables used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*_mersea.grid_T.nc</code></td>
+<td>Temperature (<code>votemper</code>), salinity (<code>vosaline</code>) and sea level (<code>sossheig</code>).</td>
+</tr>
+<tr>
+<td><code>*_mersea.grid_U.nc</code></td>
+<td>U-grid current (<code>vozocrtx</code>).</td>
+</tr>
+<tr>
+<td><code>*_mersea.grid_V.nc</code></td>
+<td>V-grid current (<code>vomecrty</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Check that the files cover the requested period and that their time coordinates are in order.</p>
+<h3 id="3-generate-the-time-varying-amm7-boundaries">3. Generate the time-varying AMM7 boundaries</h3>
+<p>Use <code>namelist_CelticSea1.5_srcAMM7.bdy</code> from <code>BUILD_CFG/OPEN_BOUNDARIES/</code>.</p>
+<pre><code class="language-fortran">sn_date_start = '1993-01-01'
+sn_date_end = '1994-01-01'
+sn_dst_calendar = 'gregorian'
+sn_date_origin = '1900-01-01'
+ln_time_interpolation = .true.
+</code></pre>
+<p>With daily time interpolation, <code>sn_date_end</code> is the cutoff for output timestamps. Set it to 1 January 1994 to cover the full 1993 calendar year.</p>
+<p>The main output switches are:</p>
+<pre><code class="language-fortran">sn_dst_dir = './output_dir'
+sn_fn = 'CELTIC'
+ln_dyn2d = .true.
+ln_dyn3d = .true.
+ln_tra = .true.
+ln_ice = .false.
+ln_zinterp = .true.
+ln_tide = .false.
+nn_rimwidth = 9
+</code></pre>
+<p><code>ln_dyn2d</code> enables sea level and depth-averaged currents. <code>ln_dyn3d</code> enables the three-dimensional currents, and <code>ln_tra</code> enables temperature and salinity. <code>ln_zinterp</code> interpolates the fields onto the target vertical grid. Keep the velocity settings consistent with what the NEMO boundary namelist expects; the three-dimensional output should not automatically be assumed to have its depth average removed.</p>
+<p>Submit from the directory containing the namelist, <code>CMEMS.ncml</code>, and the grid inputs. The supplied <code>submitpybdy.slurm</code> uses ARCHER2 job settings. Check the account, resources, and Java paths for your system before submitting.</p>
+<pre><code class="language-bash">mkdir -p ./output_dir
+sbatch submitpybdy.slurm namelist_CelticSea1.5_srcAMM7.bdy
+</code></pre>
+<h3 id="4-generate-the-tidal-forcing">4. Generate the tidal forcing</h3>
+<p>Use <code>namelist_CelticSea1.5_TIDES.bdy</code> from <code>BUILD_CFG/OPEN_BOUNDARIES/</code>. Keep the grid and mask settings from Section 2 and set <code>sn_tide_fes</code> to the directory containing your FES2014 files. The supplied namelist selects the following 24 constituents.</p>
+<pre><code class="language-fortran">sn_src_dir = './CMEMS.ncml'
+sn_dst_dir = './output_tides/'
+sn_fn = 'CELTIC'
+
+ln_dyn2d = .false.
+ln_dyn3d = .false.
+ln_tra = .false.
+ln_ice = .false.
+
+ln_tide = .true.
+sn_tide_model = 'FES2014'
+sn_tide_fes = '/path/to/FES2014/'
+ln_trans = .true.
+
+clname(1) = 'M2'
+clname(2) = 'S2'
+clname(3) = 'N2'
+clname(4) = 'O1'
+clname(5) = 'K1'
+clname(6) = 'K2'
+clname(7) = 'L2'
+clname(8) = 'NU2'
+clname(9) = 'M4'
+clname(10) = 'MS4'
+clname(11) = 'Q1'
+clname(12) = 'P1'
+clname(13) = 'S1'
+clname(14) = '2N2'
+clname(15) = 'MU2'
+clname(16) = 'EPS2'
+clname(17) = 'J1'
+clname(18) = 'M3'
+clname(19) = 'M6'
+clname(20) = 'M8'
+clname(21) = 'MF'
+clname(22) = 'MM'
+clname(23) = 'MN4'
+clname(24) = 'MSF'
+
+sn_date_start = '1993-01-01'
+sn_date_end = '1994-01-01'
+sn_dst_calendar = 'gregorian'
+sn_date_origin = '1900-01-01'
+</code></pre>
+<p>The tidal files contain harmonics that NEMO can use across simulation years. pyBDY opens the parent grid and source reader before reading FES2014, so <code>CMEMS.ncml</code> and the files it points to must be readable for the tidal run as well.</p>
+<pre><code class="language-bash">mkdir -p ./output_tides/
+sbatch submitpybdy.slurm namelist_CelticSea1.5_TIDES.bdy
+</code></pre>
+<h3 id="5-check-the-output">5. Check the output</h3>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../05.-Build-domain-configuration-file/" class="btn btn-neutral float-left" title="05. Build domain configuration file"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../07.Initial-Condition/" class="btn btn-neutral float-right" title="07. Initial condition">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/BinGuo999/CelticSea1.5" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+      <span><a href="../05.-Build-domain-configuration-file/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../07.Initial-Condition/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

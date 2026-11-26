@@ -42,6 +42,8 @@
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">Home</a>
     <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#download-the-repository">Download the repository</a>
+    </li>
     </ul>
                 </li>
               </ul>
@@ -57,9 +59,9 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="05.-Build-domain-configuration-file/">05. Build domain configuration file</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="06.-Make-tidal-boundary-conditions/">06. Make tidal boundary conditions</a>
+                  <li class="toctree-l1"><a class="reference internal" href="06.-Lateral-Boundary-Conditions/">06. Lateral boundary conditions</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="07.INITIAL-CONDITION/">07. Initial condition</a>
+                  <li class="toctree-l1"><a class="reference internal" href="07.Initial-Condition/">07. Initial condition</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="08.Surface-Forcing/">08. Surface forcing</a>
                   </li>
@@ -92,23 +94,18 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <p>Welcome to the Celtic Sea NEMO model Github wiki!</p>
-<h3 id="overview">Overview</h3>
-<p>This guide described the process of building a regional NEMO model covers the Celtic Sea. The setup is designed for the Cirrus HPC system (https://www.cirrus.ac.uk/), and the setup procedure is largely the same as that previously used on ARCHER2. The compilation workflow referenced a NEMO building script provided by Sarah Wakelin. Many forcing generation methods and scripts were provided by other modellers and will be acknowledged in the following description. </p>
-<p>If you are using a different HPC system, you may need to adapt the compilation and execution procedures. Note that the same model configuration may produce slightly different outputs on different systems owing to differences in floating-point calculations, compilers, MPI libraries and process counts.</p>
-<p>Here, we provide an automated deployment script alongside explanation of each configuration step. There is a mirror website which reflect similar documenting content in https://binguo999.github.io/CelticSea1.5/</p>
-<h3 id="model-summary">Model Summary</h3>
-<p>Celtic Sea 1.5 covers the Celtic Sea and surrounding shelf waters, from approximately 9.31°W to 0.14°E and 48.32°N to 52.70°N, as shown in the map below.</p>
-<p>The model grid is a direct cutout of AMM15 with 1.5 km horizontal resolution but with 30 sigma vertical levels. Featuring:</p>
-<ul>
-<li>FES2014 tides</li>
-<li>Open boundary forcing downscaled from the AMM7 reanalysis</li>
-<li>ERA5 Surface forcing</li>
-<li>River forcing achieved from Glofas dataset</li>
-<li>Initial condition (with Temperature and salinity) from the AMM7 reanalysis</li>
-<li>Wetting and drying in shallow coastal areas</li>
-</ul>
-<p><img alt="Celtic Sea model domain" src="figures/CS_cutout_GEG_SF12_grid.png" /></p>
+                <h1 id="celticsea15">CelticSea1.5</h1>
+<p>Welcome to the Celtic Sea NEMO model Github wiki!
+This is a 1.5 km regional NEMO configuration covers the Celtic Sea.</p>
+<h2 id="download-the-repository">Download the repository</h2>
+<p>Download the full repository from <a href="https://github.com/BinGuo999/CelticSea1.5">GitHub</a> using <strong>Code → Download ZIP</strong>, then extract it. Alternatively, clone it:</p>
+<pre><code class="language-bash">git clone https://github.com/BinGuo999/CelticSea1.5.git
+</code></pre>
+<p>In <code>Scripts/1.make_path.sh</code>, set <code>gituhb_download</code> to the absolute path of your downloaded or cloned repository. This directory contains <code>Scripts</code>, <code>MY_SRC</code>, and <code>CS1.5_NEMO_support</code>.</p>
+<p>For example:</p>
+<pre><code class="language-bash">export gituhb_download=/epccfs/n01/n01/binguo/github_binguo999/CelticSea1.5-main
+</code></pre>
+<p><code>gituhb_download</code> is the source repository location. <code>WORK</code> and <code>REPO</code> determine the separate build directory. Step 4 reads <code>gituhb_download</code> from <code>1.make_path.sh</code>.</p>
               
             </div>
           </div><footer>
@@ -161,5 +158,5 @@
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-11-24 16:09:16.842300+00:00
+Build Date UTC : 2026-11-26 10:31:53.301460+00:00
 -->

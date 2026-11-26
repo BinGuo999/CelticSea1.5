@@ -55,13 +55,23 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../05.-Build-domain-configuration-file/">05. Build domain configuration file</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../06.-Make-tidal-boundary-conditions/">06. Make tidal boundary conditions</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../06.-Lateral-Boundary-Conditions/">06. Lateral boundary conditions</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../07.INITIAL-CONDITION/">07. Initial condition</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../07.Initial-Condition/">07. Initial condition</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../08.Surface-Forcing/">08. Surface forcing</a>
                   </li>
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">09. River forcing</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-input-files">1. Input files</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-how-the-script-makes-the-forcing">2. How the script makes the forcing</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-run-the-script">3. Run the script</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-check-the-results">4. Check the results</a>
+    </li>
+    </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../11.-Shortcut-for-experienced-NEMO-users-%28for-NOC-people%29/">11. Shortcut for experienced NEMO users (for NOC people)</a>
                   </li>
@@ -91,7 +101,44 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <p>River Forcing</p>
+                <h1 id="09-river-forcing">09. River Forcing</h1>
+<p>River forcing tells NEMO how much freshwater enters the ocean from rivers. For CelticSea1.5, we take daily river discharge from the Global Flood Awareness System (GloFAS) and puts it onto the NEMO coastal grid. This process was carired out by RiverF_GloFAS.py in <code>BUILD_CFG/RIVERS</code>.</p>
+<h2 id="1-input-files">1. Input files</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>What the script uses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>glofas_historical_{year}.nc</code></td>
+<td><code>dis24</code>, the mean river discharge over the previous 24 hours in m³/s.  These dataset can be downloaded b y glofas_download.py in <code>BUILD_CFG/RIVERS</code>.</td>
+</tr>
+<tr>
+<td><code>ldd_glofas_v4_0_eAMM7_38N67N_30W18E.nc</code></td>
+<td>Local drainage direction (LDD), which shows the direction of water flows in GloFAS grid cell. This file is critical to help the script to find river outlets.</td>
+</tr>
+<tr>
+<td><code>domain_cfg.nc</code></td>
+<td>The CELTIC8 grid. The script uses <code>nav_lon</code> and <code>nav_lat</code> for cell locations, <code>top_level</code> to find the coastline, and <code>e1t</code> and <code>e2t</code> to calculate cell area.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-how-the-script-makes-the-forcing">2. How the script makes the forcing</h2>
+<ol>
+<li><strong>Find river outlets on the GloFAS grid.</strong> An LDD value of <code>5</code> marks a cell that the river discharge disappears, which also means where the drainage path ends. The script keeps that cell if at least one of its eight neighbours is ocean or has no LDD data. This filters out inland endpoints that are surrounded by land. For each day, the script uses only positive discharge values from outlets inside the latitude–longitude bounds of the CelticSea1.5 grid.</li>
+<li><strong>Find coastal cells on the NEMO grid.</strong> A coastal cell is a surface sea cell that touches land to the north, south, east or west. The script leaves a two-cell margin around the edge of the grid when it first places rivers.</li>
+<li><strong>Move each river to the model coastline.</strong> The script compares longitude and latitude to find the nearest eligible NEMO coastal cell for each outlet. If several outlets map to the same cell, their discharge values are added together.</li>
+<li><strong>Spread high flows over nearby sea cells.</strong> If a cell receives more than <code>1500 m³/s</code> on a given day, the script shares the total discharge in its neighbourhood equally among the sea cells there. It starts with a window two cells out in each direction and widens the window if cells still exceed the threshold. Spreading can put runoff on nearby offshore cells. The script checks for discharge lost during both mapping and spreading.</li>
+<li><strong>Convert discharge to the units NEMO reads.</strong> GloFAS gives a volume of water per second (m³/s). NEMO reads a mass of water per square metre per second (kg m⁻² s⁻¹). The script multiplies discharge by the freshwater density (<code>1000 kg/m³</code>) and divides by the area of the NEMO cell.</li>
+</ol>
+<p><code>rorunoff = discharge × 1000 / (e1t × e2t)</code></p>
+<h2 id="3-run-the-script">3. Run the script</h2>
+<pre><code class="language-bash">python RiverF_GloFAS.py
+</code></pre>
+<h2 id="4-check-the-results">4. Check the results</h2>
               
             </div>
           </div><footer>

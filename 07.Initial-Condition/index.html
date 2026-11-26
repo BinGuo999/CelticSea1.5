@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/07.INITIAL-CONDITION/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/07.Initial-Condition/" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
     <title>07. Initial condition - Celtic Sea 1.5 km NEMO Model</title>
     <link rel="stylesheet" href="../css/theme.css" />
@@ -13,8 +13,8 @@
       <script>
         // Current page data
         var mkdocs_page_name = "07. Initial condition";
-        var mkdocs_page_input_path = "07.INITIAL-CONDITION.md";
-        var mkdocs_page_url = "/CelticSea1.5/07.INITIAL-CONDITION/";
+        var mkdocs_page_input_path = "07.Initial-Condition.md";
+        var mkdocs_page_url = "/CelticSea1.5/07.Initial-Condition/";
       </script>
     
     <!--[if lt IE 9]>
@@ -55,9 +55,17 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../05.-Build-domain-configuration-file/">05. Build domain configuration file</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../06.-Make-tidal-boundary-conditions/">06. Make tidal boundary conditions</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../06.-Lateral-Boundary-Conditions/">06. Lateral boundary conditions</a>
                   </li>
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">07. Initial condition</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-scripts-and-input-files">1. Scripts and input files</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-run-the-script">5. Run the script</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-check-the-output">6. Check the output</a>
+    </li>
+    </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../08.Surface-Forcing/">08. Surface forcing</a>
                   </li>
@@ -83,7 +91,7 @@
           <li class="breadcrumb-item">Model building</li>
       <li class="breadcrumb-item active">07. Initial condition</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/07.INITIAL-CONDITION.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/07.Initial-Condition.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -91,12 +99,77 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <p>INITIAL CONDITION</p>
+                <h1 id="07-initial-condition">07. Initial Condition</h1>
+<p>The initial-condition generation method is adapted from the <a href="https://github.com/rdPatmore/genNEMO/tree/main">genNEMO repository</a> and <a href="https://github.com/NOC-MSM/UK500/wiki/06.-Run-with-Initial-Conditions">UK500 guide</a>.</p>
+<p>The initial temperature and salinity fields for CelticSea1.5 here are generated from AMM7 reanalysis data for <strong>1 January 1993</strong>. The concept of the workflow is to interpolate the AMM7 fields onto the target grid using three-dimensional nearest-neighbour interpolation.</p>
+<h2 id="1-scripts-and-input-files">1. Scripts and input files</h2>
+<p>You can find the two Python scripts in <code>BUILD_CFG/INITIAL_CONDITION</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CelticS1.5_ICgen.py</code></td>
+<td>controls the source fields input, applies masks, and writes the output.</td>
+</tr>
+<tr>
+<td><code>calc_ini_ts.py</code></td>
+<td>Provides the interpolation and depth-loading functions.</td>
+</tr>
+</tbody>
+</table>
+<p>The required files are stored or linked in <code>input_data/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>19930101T0000Z_mersea.grid_T.nc</code></td>
+<td>To provide AMM7 reanalysis temperature (<code>votemper</code>) and salinity (<code>vosaline</code>).</td>
+</tr>
+<tr>
+<td><code>AMM7_domain_cfg_sub.nc</code></td>
+<td>Source grid configuration and bottom levels.</td>
+</tr>
+<tr>
+<td><code>AMM7_domain_cfg_sub_with_gdept_0.nc</code></td>
+<td>Optional source grid with precomputed <code>gdept_0</code>.</td>
+</tr>
+<tr>
+<td><code>domain_cfg.nc</code></td>
+<td>CelticSea1.5's domain_cfg.nc</td>
+</tr>
+<tr>
+<td><code>domain_cfg_with_gdept_0.nc</code></td>
+<td>Optional Celtic Sea grid with precomputed <code>gdept_0</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note.</strong> The interpolation uses <code>gdept_0</code> for the three-dimensional depth coordinates. However, not every domain_cfg.nc file has this variable. 
+For my case, I calculated the gdept_0 mannually and include it into the domain_cfg.nc and rename it to <code>domain_cfg_with_gdept_0.nc</code></p>
+<pre><code class="language-python">e3w = domain[&quot;e3w_0&quot;]
+gdept_0 = e3w.cumsum(dim=&quot;z&quot;) - 0.5 * e3w.isel(z=0, drop=True)
+</code></pre>
+<p>However, the best way to have gdept_0 is to generat it with domain_cfg.nc. </p>
+<h2 id="5-run-the-script">5. Run the script</h2>
+<p>Run the Python script as a Slurm job because this process need a mount of conputational resources. Adjust <code>submit_ICgen.sh</code> for your system and create the <code>output/</code> directory before submitting.</p>
+<pre><code class="language-bash">mkdir -p output
+sbatch submit_ICgen.sh
+</code></pre>
+<h2 id="6-check-the-output">6. Check the output</h2>
               
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../06.-Make-tidal-boundary-conditions/" class="btn btn-neutral float-left" title="06. Make tidal boundary conditions"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../06.-Lateral-Boundary-Conditions/" class="btn btn-neutral float-left" title="06. Lateral boundary conditions"><span class="icon icon-circle-arrow-left"></span> Previous</a>
         <a href="../08.Surface-Forcing/" class="btn btn-neutral float-right" title="08. Surface forcing">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
@@ -124,7 +197,7 @@
         </span>
     
     
-      <span><a href="../06.-Make-tidal-boundary-conditions/" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="../06.-Lateral-Boundary-Conditions/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
       <span><a href="../08.Surface-Forcing/" style="color: #fcfcfc">Next &raquo;</a></span>
