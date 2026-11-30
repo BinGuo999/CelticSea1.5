@@ -29,7 +29,7 @@ from netCDF4 import Dataset
 RHO0 = 1000.0
 YEAR_START = 1999
 YEAR_END = 2025
-THRESHOLD = 1500.0  # m3/s; rivers larger than this are spread over nearby sea cells
+THRESHOLD = 150.0  # m3/s; rivers larger than this are spread over nearby sea cells
 WRITE_DIAGNOSTICS = True  # True means that there will be some middle output to help for correct and understanding
 # For example: coast_mask_top_level_CELTIC8.nc  ldd_outlet_check_CELTIC8.nc   large_river_spreading_CELTIC8.txt
 
