@@ -102,7 +102,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="09-river-forcing">09. River Forcing</h1>
-<p>River forcing tells NEMO how much freshwater enters the ocean from rivers. For CelticSea1.5, we take daily river discharge from the Global Flood Awareness System (GloFAS) and puts it onto the NEMO coastal grid. This process was carired out by RiverF_GloFAS.py in <code>BUILD_CFG/RIVERS</code>.</p>
+<p>River forcing tells NEMO how much freshwater enters the ocean from rivers. For CelticSea1.5, we take daily river discharge from the Global Flood Awareness System (GloFAS) and map it onto the NEMO coastal grid. The <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/RIVERS/RiverF_GloFAS.py"><code>RiverF_GloFAS.py</code></a> script is in the <a href="https://github.com/BinGuo999/CelticSea1.5/tree/main/BUILD_CFG/RIVERS">BUILD_CFG/RIVERS</a> directory of the CelticSea1.5 code repository.</p>
 <h2 id="1-input-files">1. Input files</h2>
 <table>
 <thead>
@@ -114,7 +114,7 @@
 <tbody>
 <tr>
 <td><code>glofas_historical_{year}.nc</code></td>
-<td><code>dis24</code>, the mean river discharge over the previous 24 hours in m³/s.  These dataset can be downloaded b y glofas_download.py in <code>BUILD_CFG/RIVERS</code>.</td>
+<td>The mean river discharge over the previous 24 hours in m³/s. Use <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/RIVERS/glofas_download.py"><code>glofas_download.py</code></a> to download the data.</td>
 </tr>
 <tr>
 <td><code>ldd_glofas_v4_0_eAMM7_38N67N_30W18E.nc</code></td>
@@ -122,17 +122,19 @@
 </tr>
 <tr>
 <td><code>domain_cfg.nc</code></td>
-<td>The CELTIC8 grid. The script uses <code>nav_lon</code> and <code>nav_lat</code> for cell locations, <code>top_level</code> to find the coastline, and <code>e1t</code> and <code>e2t</code> to calculate cell area.</td>
+<td>The CelticSea1.5 grid. The script uses <code>nav_lon</code> and <code>nav_lat</code> for cell locations, <code>top_level</code> to find the coastline, and <code>e1t</code> and <code>e2t</code> to calculate cell area.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="2-how-the-script-makes-the-forcing">2. How the script makes the forcing</h2>
 <ol>
-<li><strong>Find river outlets on the GloFAS grid.</strong> An LDD value of <code>5</code> marks a cell that the river discharge disappears, which also means where the drainage path ends. The script keeps that cell if at least one of its eight neighbours is ocean or has no LDD data. This filters out inland endpoints that are surrounded by land. For each day, the script uses only positive discharge values from outlets inside the latitude–longitude bounds of the CelticSea1.5 grid.</li>
+<li>To use the <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/RIVERS/glofas_download.py"><code>glofas_download.py</code></a> to download the GLoFAS data, you will need to install <a href="https://ewds.climate.copernicus.eu/how-to-api"><code>cdsapi</code></a> in your python environment first, then choose the time span and the coordinate ranges in the downloading script. </li>
+<li>The Local drainage direction (LDD) file can be downloaded in <a href="https://confluence.ecmwf.int/spaces/CEMS/pages/242067380/Auxiliary+Data"><code>EFAS Auxiliary Data.</code></a></li>
+<li><strong>Find river outlets on the GloFAS grid.</strong> An LDD value of <code>5</code> marks a cell that with flow in only, which it treats as river estuary (but need to exclude these points that away from the ocean). <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/RIVERS/RiverF_GloFAS.py"><code>RiverF_GloFAS.py</code></a> keeps that cell (LDD == 5) if at least one of its eight neighbours is ocean or has no LDD data, which filters out inland endpoints that are surrounded by land. </li>
 <li><strong>Find coastal cells on the NEMO grid.</strong> A coastal cell is a surface sea cell that touches land to the north, south, east or west. The script leaves a two-cell margin around the edge of the grid when it first places rivers.</li>
 <li><strong>Move each river to the model coastline.</strong> The script compares longitude and latitude to find the nearest eligible NEMO coastal cell for each outlet. If several outlets map to the same cell, their discharge values are added together.</li>
-<li><strong>Spread high flows over nearby sea cells.</strong> If a cell receives more than <code>1500 m³/s</code> on a given day, the script shares the total discharge in its neighbourhood equally among the sea cells there. It starts with a window two cells out in each direction and widens the window if cells still exceed the threshold. Spreading can put runoff on nearby offshore cells. The script checks for discharge lost during both mapping and spreading.</li>
-<li><strong>Convert discharge to the units NEMO reads.</strong> GloFAS gives a volume of water per second (m³/s). NEMO reads a mass of water per square metre per second (kg m⁻² s⁻¹). The script multiplies discharge by the freshwater density (<code>1000 kg/m³</code>) and divides by the area of the NEMO cell.</li>
+<li><strong>Spread large rivers over nearby sea cells.</strong> If the daily mean discharge assigned to a cell exceeds <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/RIVERS/RiverF_GloFAS.py"><code>threshold</code></a>, the script redistributes the total discharge among the neighbourh wet cells there. Note that you need to adjust this threshold to suit your model grid resolution.</li>
+<li><strong>Convert discharge to the units NEMO reads.</strong> GloFAS gives a volume of water per second (m³/s), but NEMO reads river runoff flux in a unit of a mass of water per square metre per second (kg m⁻² s⁻¹). The script multiplies discharge by the freshwater density (<code>1000 kg/m³</code>) and divides by the area of the NEMO cell:</li>
 </ol>
 <p><code>rorunoff = discharge × 1000 / (e1t × e2t)</code></p>
 <h2 id="3-run-the-script">3. Run the script</h2>

@@ -60,6 +60,20 @@
                   <li class="toctree-l1"><a class="reference internal" href="../07.Initial-Condition/">07. Initial condition</a>
                   </li>
                   <li class="toctree-l1 current"><a class="reference internal current" href="#">08. Surface forcing</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-set-the-domain-years-and-input-paths">1. Set the domain, years and input paths</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-extract-and-process-the-atmospheric-fields">2. Extract and process the atmospheric fields</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#output">output:</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-generate-the-era5-landsea-mask">3. Generate the ERA5 land–sea mask</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-prepare-interpolation-weights-and-configure-nemo">4. Prepare interpolation weights and configure NEMO</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#checks-on-the-archived-files">Checks on the archived files</a>
+    </li>
+    </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../09.River-Forcing/">09. River forcing</a>
                   </li>
@@ -91,7 +105,129 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <p>Surface Forcing</p>
+                <h1 id="nemo-surface-forcing">NEMO surface forcing</h1>
+<p>This page records how to generate the surface atmospheric forcing for NEMO model using ERA5  forcing data. The method and scripts used here are from <a href="https://github.com/NOC-MSM/pySBC">pySBC repository.</a>. The <a href="https://github.com/NOC-MSM/UK500/wiki/04.-Run-with-atmospheric-forcing"><code>UK500</code></a> and <a href="https://github.com/JMMP-Group/SEVERN-SWOT/wiki/06.-Add-met-forcing"><code>SEVERN-SWOT</code></a> also provide examples of making surface forcing and building NEMO interpolation weights. </p>
+<h2 id="1-set-the-domain-years-and-input-paths">1. Set the domain, years and input paths</h2>
+<p>First, configure a conda environment for use with pySBC using <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/SURFACE_FORCING/environment.yml"><code>environment.yml</code></a>, and download the ERA5 data using <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/SURFACE_FORCING/get_era5.py"><code>get_era5.py</code></a>. After all that, set up SBC generation in <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/SURFACE_FORCING/config.py"><code>config.py</code></a>.</p>
+<p>Install <code>cdsapi</code> in the <code>pysbc</code> environment to run <code>get_era5.py</code>. Place <a href="https://github.com/NOC-MSM/pySBC/blob/main/_utils.py"><code>_utils.py</code> from pySBC</a> in the same directory as <code>gen_era5.py</code> and <code>gen_LSM.py</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First and last year (<code>y0</code>, <code>y1</code>)</td>
+<td>It is suggested to include one extra year before the satrt year and after final year to avoid some potential problems.</td>
+</tr>
+<tr>
+<td>Latitude (<code>south</code>, <code>north</code>)</td>
+<td>Note: The latitude range in here should extend beyond the NEMO grid range</td>
+</tr>
+<tr>
+<td>Longitude (<code>west</code>, <code>east</code>)</td>
+<td>Note: The longitude range in here should extend beyond the NEMO grid range</td>
+</tr>
+<tr>
+<td>Raw ERA5 archive</td>
+<td>where you saved your ERA5 downloaded data extract ERA5 data</td>
+</tr>
+<tr>
+<td>Intermediate extracts</td>
+<td>A directory to save the intermediate extracts data which is not the final products</td>
+</tr>
+<tr>
+<td>Processed forcing</td>
+<td>A directory to save the prepared ERA5 forcing</td>
+</tr>
+<tr>
+<td>Calculate specific humidity (<code>sph_ON</code>)</td>
+<td><code>True</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-extract-and-process-the-atmospheric-fields">2. Extract and process the atmospheric fields</h2>
+<p>Once the working copy is set up, run it from its directory.</p>
+<pre><code class="language-bash">conda activate pysbc
+python gen_era5.py
+</code></pre>
+<p><code>gen_era5.py</code> cuts each field with <code>ncks</code> to <code>&lt;shortname&gt;_y&lt;year&gt;.nc</code> in the extract directory. It then linearly interpolates the hourly fields to the middle of each hour, from <code>00:30</code> to <code>23:30</code>, and writes <code>ERA5_&lt;shortname&gt;_y&lt;year&gt;.nc</code>. It uses the next year’s first extracted record for the final interpolation of current year when available. </p>
+<p>**Note: if you generate a continuous range of SBC but with broken time perios. For example, you run the script from 1993 - 1998 first, and then run it again from 1999 - 2020, the last time slice at 1995 is 1995-12-31 23:30 would be nans, and this would calse the broken of the NEMO model. </p>
+<p>The processed fields have dimensions <code>(time, Y, X)</code> and two-dimensional <code>longitude</code> and <code>latitude</code> coordinates. With <code>sph_ON = True</code>, the script also calculates <code>sph</code> from 2 m dew-point temperature (<code>d2m</code>) and surface pressure (<code>sp</code>), using pressure in Pa and dew point in K.</p>
+<h2 id="output">output:</h2>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th>File name example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 m zonal and meridional wind (<code>u10</code>, <code>v10</code>)</td>
+<td><code>ERA5_u10_y1993.nc</code></td>
+</tr>
+<tr>
+<td>2 m air temperature (<code>t2m</code>) and mean sea-level pressure (<code>msl</code>)</td>
+<td><code>ERA5_msl_y1993.nc</code></td>
+</tr>
+<tr>
+<td>Downward longwave and shortwave flux (<code>msdwlwrf</code>, <code>msdwswrf</code>)</td>
+<td><code>ERA5_msdwswrf_y1993.nc</code></td>
+</tr>
+<tr>
+<td>Mean total precipitation and snowfall rates (<code>mtpr</code>, <code>msr</code>)</td>
+<td><code>ERA5_mtpr_y1993.nc</code></td>
+</tr>
+<tr>
+<td>Specific humidity (<code>sph</code>) and its inputs (<code>d2m</code>, <code>sp</code>)</td>
+<td><code>ERA5_sph_y1993.nc</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>NOTE FOR NOC USER that working on LIVLJOBS</strong></p>
+<p>If you used the shared ERA5 file at <code>/projectsa/NEMO/Forcing/ERA5/SURFACE_FORCING/</code>, you may found there is a differnece in the   longwave and shortwave flux variable name as shown below. This is because ECMWF changed the short names for the time-averaged radiation fields. </p>
+<table>
+<thead>
+<tr>
+<th>Years</th>
+<th>Variable in <code>ERA5_msdwlwrf_y&lt;year&gt;.nc</code></th>
+<th>Variable in <code>ERA5_msdwswrf_y&lt;year&gt;.nc</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1993–2023</td>
+<td><code>msdwlwrf</code></td>
+<td><code>msdwswrf</code></td>
+</tr>
+<tr>
+<td>2024–2025</td>
+<td><code>avg_sdlwrf</code></td>
+<td><code>avg_sdswrf</code></td>
+</tr>
+</tbody>
+</table>
+<p>This will cause some trouble in NEMO running because of the inconsistency of the variable name feed into NEMO.  One of the solution is changing the name:    </p>
+<pre><code class="language-bash">ncrename -v avg_sdlwrf,msdwlwrf ERA5_msdwlwrf_y2024.nc
+ncrename -v avg_sdswrf,msdwswrf ERA5_msdwswrf_y2024.nc
+</code></pre>
+<h2 id="3-generate-the-era5-landsea-mask">3. Generate the ERA5 land–sea mask</h2>
+<p>Use the ERA5 land–sea mask from the shared NOC archive at <code>/projectsa/NEMO/Forcing/ERA5/SURFACE_FORCING/era5_atmos_landseamask.nc</code>. Once the forcing directory exists, run the following command from the <code>pySBC</code> directory.</p>
+<pre><code class="language-bash">python gen_LSM.py
+</code></pre>
+<p>The script extracts the same region as the atmospheric forcing and uses the first time record from the source mask. It converts the ERA5 land fraction into a binary mask. Cells with less than 50% land are assigned <code>0</code> (sea), and cells with 50% land or more are assigned <code>1</code> (land).</p>
+<p>The script saves the mask as <code>ERA5_LSM_flood_0.5.nc</code> in the forcing directory, with the variable name <code>LSM</code>. Before using it in NEMO, check that its coordinates and grid ordering match the processed ERA5 fields, and visually inspect the coastline.</p>
+<h2 id="4-prepare-interpolation-weights-and-configure-nemo">4. Prepare interpolation weights and configure NEMO</h2>
+<ol>
+<li>Copy the processed ERA5 files and, if used, the land–sea mask to the forcing directory. Use coordinates.nc from the target NEMO configuration.</li>
+<li>In namelist_reshape_bilin_atmos and namelist_reshape_bicubic_atmos, set input_file to a representative processed file, such as ERA5_msl_y1993.nc. Set input_lon = 'longitude' and input_lat = 'latitude' to match the pySBC output. Set the target coordinate names and output paths for the NEMO grid.</li>
+<li>Run scripgrid, scrip, and scripshape to generate the required bilinear or bicubic weights. The weights must match both the ERA5 forcing grid and the target NEMO grid.</li>
+<li>In the NEMO bulk forcing namelist, specify the forcing directory, file stems, NetCDF variable names, weights, and mask for each field. Match the capitalization of the filenames and variable names. Set the input interval to 1 hour and the file frequency to yearly. Run a short test before starting the full hindcast.</li>
+</ol>
+<h2 id="checks-on-the-archived-files">Checks on the archived files</h2>
               
             </div>
           </div><footer>
