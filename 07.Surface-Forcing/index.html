@@ -3,18 +3,18 @@
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/08.Surface-Forcing/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/07.Surface-Forcing/" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>08. Surface forcing - Celtic Sea 1.5 km NEMO Model</title>
+    <title>07. Surface forcing - Celtic Sea 1.5 km NEMO Model</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
     
       <script>
         // Current page data
-        var mkdocs_page_name = "08. Surface forcing";
-        var mkdocs_page_input_path = "08.Surface-Forcing.md";
-        var mkdocs_page_url = "/CelticSea1.5/08.Surface-Forcing/";
+        var mkdocs_page_name = "07. Surface forcing";
+        var mkdocs_page_input_path = "07.Surface-Forcing.md";
+        var mkdocs_page_url = "/CelticSea1.5/07.Surface-Forcing/";
       </script>
     
     <!--[if lt IE 9]>
@@ -49,17 +49,15 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../02.-Compile-NEMO/">02. Compile NEMO</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../03.-Run-the-model/">03. Run the model</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../03.-NEMO-tools-compilation/">03. NEMO tools compilation</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../04.-NEMO-tools-compilation/">04. NEMO tools compilation</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../04.-Build-domain-configuration-file/">04. Build domain configuration file</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../05.-Build-domain-configuration-file/">05. Build domain configuration file</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../05.-Lateral-Boundary-Conditions/">05. Lateral boundary conditions</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../06.-Lateral-Boundary-Conditions/">06. Lateral boundary conditions</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../06.Initial-Condition/">06. Initial condition</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../07.Initial-Condition/">07. Initial condition</a>
-                  </li>
-                  <li class="toctree-l1 current"><a class="reference internal current" href="#">08. Surface forcing</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">07. Surface forcing</a>
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#1-set-the-domain-years-and-input-paths">1. Set the domain, years and input paths</a>
     </li>
@@ -75,7 +73,9 @@
     </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../09.River-Forcing/">09. River forcing</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../08.River-Forcing/">08. River forcing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../09.-Run-the-model/">09. Run the model</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../11.-Shortcut-for-experienced-NEMO-users-%28for-NOC-people%29/">11. Shortcut for experienced NEMO users (for NOC people)</a>
                   </li>
@@ -95,9 +95,9 @@
   <ul class="wy-breadcrumbs">
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
           <li class="breadcrumb-item">Model building</li>
-      <li class="breadcrumb-item active">08. Surface forcing</li>
+      <li class="breadcrumb-item active">07. Surface forcing</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/08.Surface-Forcing.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/07.Surface-Forcing.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -106,7 +106,7 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="nemo-surface-forcing">NEMO surface forcing</h1>
-<p>This page records how to generate the surface atmospheric forcing for NEMO model using ERA5  forcing data. The method and scripts used here are from <a href="https://github.com/NOC-MSM/pySBC">pySBC repository.</a>. The <a href="https://github.com/NOC-MSM/UK500/wiki/04.-Run-with-atmospheric-forcing"><code>UK500</code></a> and <a href="https://github.com/JMMP-Group/SEVERN-SWOT/wiki/06.-Add-met-forcing"><code>SEVERN-SWOT</code></a> also provide examples of making surface forcing and building NEMO interpolation weights. </p>
+<p>This page records how to generate the surface atmospheric forcing for NEMO model using ERA5  forcing data. The method and scripts used here are from <a href="https://github.com/NOC-MSM/pySBC">pySBC repository.</a>. The <a href="https://github.com/NOC-MSM/UK500/wiki/04.-Run-with-atmospheric-forcing"><code>UK500</code></a> and <a href="https://github.com/JMMP-Group/SEVERN-SWOT/wiki/06.-Add-met-forcing"><code>SEVERN-SWOT</code></a> also provide examples of making surface forcing and building NEMO interpolation weights.</p>
 <h2 id="1-set-the-domain-years-and-input-paths">1. Set the domain, years and input paths</h2>
 <p>First, configure a conda environment for use with pySBC using <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/SURFACE_FORCING/environment.yml"><code>environment.yml</code></a>, and download the ERA5 data using <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/SURFACE_FORCING/get_era5.py"><code>get_era5.py</code></a>. After all that, set up SBC generation in <a href="https://github.com/BinGuo999/CelticSea1.5/blob/main/BUILD_CFG/SURFACE_FORCING/config.py"><code>config.py</code></a>.</p>
 <p>Install <code>cdsapi</code> in the <code>pysbc</code> environment to run <code>get_era5.py</code>. Place <a href="https://github.com/NOC-MSM/pySBC/blob/main/_utils.py"><code>_utils.py</code> from pySBC</a> in the same directory as <code>gen_era5.py</code> and <code>gen_LSM.py</code>.</p>
@@ -153,8 +153,8 @@
 <pre><code class="language-bash">conda activate pysbc
 python gen_era5.py
 </code></pre>
-<p><code>gen_era5.py</code> cuts each field with <code>ncks</code> to <code>&lt;shortname&gt;_y&lt;year&gt;.nc</code> in the extract directory. It then linearly interpolates the hourly fields to the middle of each hour, from <code>00:30</code> to <code>23:30</code>, and writes <code>ERA5_&lt;shortname&gt;_y&lt;year&gt;.nc</code>. It uses the next year’s first extracted record for the final interpolation of current year when available. </p>
-<p>**Note: if you generate a continuous range of SBC but with broken time perios. For example, you run the script from 1993 - 1998 first, and then run it again from 1999 - 2020, the last time slice at 1995 is 1995-12-31 23:30 would be nans, and this would calse the broken of the NEMO model. </p>
+<p><code>gen_era5.py</code> cuts each field with <code>ncks</code> to <code>&lt;shortname&gt;_y&lt;year&gt;.nc</code> in the extract directory. It then linearly interpolates the hourly fields to the middle of each hour, from <code>00:30</code> to <code>23:30</code>, and writes <code>ERA5_&lt;shortname&gt;_y&lt;year&gt;.nc</code>. It uses the next year’s first extracted record for the final interpolation of current year when available.</p>
+<p>**Note: if you generate a continuous range of SBC but with broken time perios. For example, you run the script from 1993 - 1998 first, and then run it again from 1999 - 2020, the last time slice at 1995 is 1995-12-31 23:30 would be nans, and this would calse the broken of the NEMO model.</p>
 <p>The processed fields have dimensions <code>(time, Y, X)</code> and two-dimensional <code>longitude</code> and <code>latitude</code> coordinates. With <code>sph_ON = True</code>, the script also calculates <code>sph</code> from 2 m dew-point temperature (<code>d2m</code>) and surface pressure (<code>sp</code>), using pressure in Pa and dew point in K.</p>
 <h2 id="output">output:</h2>
 <table>
@@ -188,7 +188,7 @@ python gen_era5.py
 </tbody>
 </table>
 <p><strong>NOTE FOR NOC USER that working on LIVLJOBS</strong></p>
-<p>If you used the shared ERA5 file at <code>/projectsa/NEMO/Forcing/ERA5/SURFACE_FORCING/</code>, you may found there is a differnece in the   longwave and shortwave flux variable name as shown below. This is because ECMWF changed the short names for the time-averaged radiation fields. </p>
+<p>If you used the shared ERA5 file at <code>/projectsa/NEMO/Forcing/ERA5/SURFACE_FORCING/</code>, you may found there is a differnece in the   longwave and shortwave flux variable name as shown below. This is because ECMWF changed the short names for the time-averaged radiation fields.</p>
 <table>
 <thead>
 <tr>
@@ -210,7 +210,7 @@ python gen_era5.py
 </tr>
 </tbody>
 </table>
-<p>This will cause some trouble in NEMO running because of the inconsistency of the variable name feed into NEMO.  One of the solution is changing the name:    </p>
+<p>This will cause some trouble in NEMO running because of the inconsistency of the variable name feed into NEMO.  One of the solution is changing the name:</p>
 <pre><code class="language-bash">ncrename -v avg_sdlwrf,msdwlwrf ERA5_msdwlwrf_y2024.nc
 ncrename -v avg_sdswrf,msdwswrf ERA5_msdwswrf_y2024.nc
 </code></pre>
@@ -232,8 +232,8 @@ ncrename -v avg_sdswrf,msdwswrf ERA5_msdwswrf_y2024.nc
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../07.Initial-Condition/" class="btn btn-neutral float-left" title="07. Initial condition"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../09.River-Forcing/" class="btn btn-neutral float-right" title="09. River forcing">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../06.Initial-Condition/" class="btn btn-neutral float-left" title="06. Initial condition"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../08.River-Forcing/" class="btn btn-neutral float-right" title="08. River forcing">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -260,10 +260,10 @@ ncrename -v avg_sdswrf,msdwswrf ERA5_msdwswrf_y2024.nc
         </span>
     
     
-      <span><a href="../07.Initial-Condition/" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="../06.Initial-Condition/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="../09.River-Forcing/" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="../08.River-Forcing/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

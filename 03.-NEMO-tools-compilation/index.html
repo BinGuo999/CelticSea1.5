@@ -3,18 +3,18 @@
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/04.-NEMO-tools-compilation/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/03.-NEMO-tools-compilation/" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>04. NEMO tools compilation - Celtic Sea 1.5 km NEMO Model</title>
+    <title>03. NEMO tools compilation - Celtic Sea 1.5 km NEMO Model</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
     
       <script>
         // Current page data
-        var mkdocs_page_name = "04. NEMO tools compilation";
-        var mkdocs_page_input_path = "04.-NEMO-tools-compilation.md";
-        var mkdocs_page_url = "/CelticSea1.5/04.-NEMO-tools-compilation/";
+        var mkdocs_page_name = "03. NEMO tools compilation";
+        var mkdocs_page_input_path = "03.-NEMO-tools-compilation.md";
+        var mkdocs_page_url = "/CelticSea1.5/03.-NEMO-tools-compilation/";
       </script>
     
     <!--[if lt IE 9]>
@@ -49,21 +49,21 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../02.-Compile-NEMO/">02. Compile NEMO</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../03.-Run-the-model/">03. Run the model</a>
-                  </li>
-                  <li class="toctree-l1 current"><a class="reference internal current" href="#">04. NEMO tools compilation</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">03. NEMO tools compilation</a>
     <ul class="current">
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../05.-Build-domain-configuration-file/">05. Build domain configuration file</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../04.-Build-domain-configuration-file/">04. Build domain configuration file</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../06.-Lateral-Boundary-Conditions/">06. Lateral boundary conditions</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../05.-Lateral-Boundary-Conditions/">05. Lateral boundary conditions</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../07.Initial-Condition/">07. Initial condition</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../06.Initial-Condition/">06. Initial condition</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../08.Surface-Forcing/">08. Surface forcing</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../07.Surface-Forcing/">07. Surface forcing</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../09.River-Forcing/">09. River forcing</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../08.River-Forcing/">08. River forcing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../09.-Run-the-model/">09. Run the model</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../11.-Shortcut-for-experienced-NEMO-users-%28for-NOC-people%29/">11. Shortcut for experienced NEMO users (for NOC people)</a>
                   </li>
@@ -83,9 +83,9 @@
   <ul class="wy-breadcrumbs">
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
           <li class="breadcrumb-item">Model building</li>
-      <li class="breadcrumb-item active">04. NEMO tools compilation</li>
+      <li class="breadcrumb-item active">03. NEMO tools compilation</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/04.-NEMO-tools-compilation.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/03.-NEMO-tools-compilation.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -97,10 +97,10 @@
 <h1>###_WIKIDOC_TITLE_###</h1>
 WIKIDOC PDFONLY -->
 
-<p>These internal NEMO tools in <code>NEMO_VER/tools</code> are used for NEMO input building or diagnosis and other additionalfunction. Here we  build four a domain, prepare interpolation weights, and combine output split across MPI ranks. Here we provide the four Compile them after <a href="../02.-Compile-NEMO/">building NEMO</a>, which installs the source tree and the Cirrus architecture file. </p>
+<p>These internal NEMO tools in <code>NEMO_VER/tools</code> are used for NEMO input building or diagnosis and other additionalfunction. Here we  build four a domain, prepare interpolation weights, and combine output split across MPI ranks. Here we provide the four Compile them after <a href="../02.-Compile-NEMO/">building NEMO</a>, which installs the source tree and the Cirrus architecture file.</p>
 <h3 id="compile-the-tools">Compile the tools</h3>
 <p>Run the script from <code>Scripts/</code>.</p>
-<pre><code class="language-bash">. ./5.make_tools.sh
+<pre><code class="language-bash">bash 5.make_tools.sh
 </code></pre>
 <p>The script loads the same GNU, HDF5 and NetCDF modules as the NEMO build. It makes two sets of source changes before compiling.</p>
 <ol>
@@ -108,7 +108,7 @@ WIKIDOC PDFONLY -->
 <p>It copies <code>dom_oce.f90</code>, <code>domain.f90</code> and <code>domzgr.f90</code> from <code>CS1.5_NEMO_support/DOMAINcfg_src/</code> into <code>$TDIR/DOMAINcfg/src/</code>. These files add the Celtic Sea wetting and drying changes, including writing <code>ht_wd</code> and <code>rn_wd_ref_depth</code> to <code>domain_cfg.nc</code>.</p>
 </li>
 <li>
-<p>It applies the five WEIGHTS patches in <code>CS1.5_NEMO_support/tool_patch_files/</code>. </p>
+<p>It applies the five WEIGHTS patches in <code>CS1.5_NEMO_support/tool_patch_files/</code>.</p>
 </li>
 </ol>
 <h3 id="find-the-executables">Find the executables</h3>
@@ -148,8 +148,8 @@ WIKIDOC PDFONLY -->
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../03.-Run-the-model/" class="btn btn-neutral float-left" title="03. Run the model"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../05.-Build-domain-configuration-file/" class="btn btn-neutral float-right" title="05. Build domain configuration file">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../02.-Compile-NEMO/" class="btn btn-neutral float-left" title="02. Compile NEMO"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../04.-Build-domain-configuration-file/" class="btn btn-neutral float-right" title="04. Build domain configuration file">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -176,10 +176,10 @@ WIKIDOC PDFONLY -->
         </span>
     
     
-      <span><a href="../03.-Run-the-model/" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="../02.-Compile-NEMO/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="../05.-Build-domain-configuration-file/" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="../04.-Build-domain-configuration-file/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>

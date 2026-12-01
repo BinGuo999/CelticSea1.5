@@ -3,18 +3,18 @@
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/07.Initial-Condition/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://binguo999.github.io/CelticSea1.5/06.Initial-Condition/" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>07. Initial condition - Celtic Sea 1.5 km NEMO Model</title>
+    <title>06. Initial condition - Celtic Sea 1.5 km NEMO Model</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
     
       <script>
         // Current page data
-        var mkdocs_page_name = "07. Initial condition";
-        var mkdocs_page_input_path = "07.Initial-Condition.md";
-        var mkdocs_page_url = "/CelticSea1.5/07.Initial-Condition/";
+        var mkdocs_page_name = "06. Initial condition";
+        var mkdocs_page_input_path = "06.Initial-Condition.md";
+        var mkdocs_page_url = "/CelticSea1.5/06.Initial-Condition/";
       </script>
     
     <!--[if lt IE 9]>
@@ -49,15 +49,13 @@
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../02.-Compile-NEMO/">02. Compile NEMO</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../03.-Run-the-model/">03. Run the model</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../03.-NEMO-tools-compilation/">03. NEMO tools compilation</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../04.-NEMO-tools-compilation/">04. NEMO tools compilation</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../04.-Build-domain-configuration-file/">04. Build domain configuration file</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../05.-Build-domain-configuration-file/">05. Build domain configuration file</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../05.-Lateral-Boundary-Conditions/">05. Lateral boundary conditions</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../06.-Lateral-Boundary-Conditions/">06. Lateral boundary conditions</a>
-                  </li>
-                  <li class="toctree-l1 current"><a class="reference internal current" href="#">07. Initial condition</a>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">06. Initial condition</a>
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#1-scripts-and-input-files">1. Scripts and input files</a>
     </li>
@@ -67,9 +65,11 @@
     </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../08.Surface-Forcing/">08. Surface forcing</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../07.Surface-Forcing/">07. Surface forcing</a>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" href="../09.River-Forcing/">09. River forcing</a>
+                  <li class="toctree-l1"><a class="reference internal" href="../08.River-Forcing/">08. River forcing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../09.-Run-the-model/">09. Run the model</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../11.-Shortcut-for-experienced-NEMO-users-%28for-NOC-people%29/">11. Shortcut for experienced NEMO users (for NOC people)</a>
                   </li>
@@ -89,9 +89,9 @@
   <ul class="wy-breadcrumbs">
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
           <li class="breadcrumb-item">Model building</li>
-      <li class="breadcrumb-item active">07. Initial condition</li>
+      <li class="breadcrumb-item active">06. Initial condition</li>
     <li class="wy-breadcrumbs-aside">
-          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/07.Initial-Condition.md" class="icon icon-github"> Edit on GitHub</a>
+          <a href="https://github.com/BinGuo999/CelticSea1.5/edit/master/docs/06.Initial-Condition.md" class="icon icon-github"> Edit on GitHub</a>
     </li>
   </ul>
   <hr/>
@@ -99,7 +99,7 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h1 id="07-initial-condition">07. Initial Condition</h1>
+                <h1 id="06-initial-condition">06. Initial Condition</h1>
 <p>The initial-condition generation method is adapted from the <a href="https://github.com/rdPatmore/genNEMO/tree/main">genNEMO repository</a> and <a href="https://github.com/NOC-MSM/UK500/wiki/06.-Run-with-Initial-Conditions">UK500 guide</a>.</p>
 <p>The initial temperature and salinity fields for CelticSea1.5 here are generated from AMM7 reanalysis data for <strong>1 January 1993</strong>. The concept of the workflow is to interpolate the AMM7 fields onto the target grid using three-dimensional nearest-neighbour interpolation.</p>
 <h2 id="1-scripts-and-input-files">1. Scripts and input files</h2>
@@ -153,12 +153,12 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Note.</strong> The interpolation uses <code>gdept_0</code> for the three-dimensional depth coordinates. However, not every domain_cfg.nc file has this variable. 
+<p><strong>Note.</strong> The interpolation uses <code>gdept_0</code> for the three-dimensional depth coordinates. However, not every domain_cfg.nc file has this variable.
 For my case, I calculated the gdept_0 mannually and include it into the domain_cfg.nc and rename it to <code>domain_cfg_with_gdept_0.nc</code></p>
 <pre><code class="language-python">e3w = domain[&quot;e3w_0&quot;]
 gdept_0 = e3w.cumsum(dim=&quot;z&quot;) - 0.5 * e3w.isel(z=0, drop=True)
 </code></pre>
-<p>However, the best way to have gdept_0 is to generat it with domain_cfg.nc. </p>
+<p>However, the best way to have gdept_0 is to generat it with domain_cfg.nc.</p>
 <h2 id="5-run-the-script">5. Run the script</h2>
 <p>Run the Python script as a Slurm job because this process need a mount of conputational resources. Adjust <code>submit_ICgen.sh</code> for your system and create the <code>output/</code> directory before submitting.</p>
 <pre><code class="language-bash">mkdir -p output
@@ -169,8 +169,8 @@ sbatch submit_ICgen.sh
             </div>
           </div><footer>
     <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
-        <a href="../06.-Lateral-Boundary-Conditions/" class="btn btn-neutral float-left" title="06. Lateral boundary conditions"><span class="icon icon-circle-arrow-left"></span> Previous</a>
-        <a href="../08.Surface-Forcing/" class="btn btn-neutral float-right" title="08. Surface forcing">Next <span class="icon icon-circle-arrow-right"></span></a>
+        <a href="../05.-Lateral-Boundary-Conditions/" class="btn btn-neutral float-left" title="05. Lateral boundary conditions"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../07.Surface-Forcing/" class="btn btn-neutral float-right" title="07. Surface forcing">Next <span class="icon icon-circle-arrow-right"></span></a>
     </div>
 
   <hr/>
@@ -197,10 +197,10 @@ sbatch submit_ICgen.sh
         </span>
     
     
-      <span><a href="../06.-Lateral-Boundary-Conditions/" style="color: #fcfcfc">&laquo; Previous</a></span>
+      <span><a href="../05.-Lateral-Boundary-Conditions/" style="color: #fcfcfc">&laquo; Previous</a></span>
     
     
-      <span><a href="../08.Surface-Forcing/" style="color: #fcfcfc">Next &raquo;</a></span>
+      <span><a href="../07.Surface-Forcing/" style="color: #fcfcfc">Next &raquo;</a></span>
     
   </span>
 </div>
