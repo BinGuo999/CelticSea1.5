@@ -12,7 +12,7 @@
 # Change this path if you download the repository somewhere else.
 export gituhb_download=/epccfs/n01/n01/binguo/github_binguo999/CelticSea1.5-main
 
-export WDIR=/epccfs/n01/n01/binguo/CS1.5_test
+export WDIR=/epccfs/n01/n01/binguo/CS1.5_test_2
 # Set the configuration name that describes the NEMO executable
 export CONFIG=CelticSea1.5 # NEMO exec that based on AMM15 configuration
 # Set the NEMO version
