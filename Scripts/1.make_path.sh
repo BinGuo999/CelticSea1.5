@@ -5,8 +5,8 @@
 #***********************
 
 # Step 1. Configure the paths before creating directories or compiling XIOS.
-# 
-# 
+#
+#
 ############  things to be changed  ##############################
 # Path to your downloaded or cloned CelticSea1.5 repository.
 # Change this path if you download the repository somewhere else.
@@ -17,6 +17,11 @@ export WDIR=/epccfs/n01/n01/binguo/CS1.5_test_2
 export CONFIG=CelticSea1.5 # NEMO exec that based on AMM15 configuration
 # Set the NEMO version
 export NEMO_VER=NEMO_4.0.4
+
+# Choose XIOS 2.5 or 3 here.
+export XIOS_VERSION=3
+#export XIOS_VERSION=2.5
+
 # The following can then be automatically defined
 # Set some HPC parameters to control compilation
 export HPC_TARG=cirrus-gnu-mpich
@@ -26,7 +31,11 @@ export FORCING_DIR=/epccfs/n01/n01/binguo/github_binguo999/CelticSea1.5_input_19
 
 ############  things no need to change  ##############################
 # Define parent paths before the paths that use them.
-export XIOS_DIR=$WDIR/BUILD_EXE/XIOS/xios-3 # base XIOS source and build path
+case "$XIOS_VERSION" in
+    2.5|3) ;;
+    *) echo "XIOS_VERSION must be 2.5 or 3." >&2; return 1 2>/dev/null || exit 1 ;;
+esac
+export XIOS_DIR=$WDIR/BUILD_EXE/XIOS/xios-$XIOS_VERSION
 export NEMO=$WDIR/BUILD_EXE/NEMO/$NEMO_VER # base NEMO source and build path
 export CDIR=$NEMO/cfgs
 export TDIR=$NEMO/tools # base tools source and build directory
@@ -44,6 +53,7 @@ echo "CONFIG_DIR = $CONFIG_DIR"
 echo "WDIR       = $WDIR"
 echo "NEMO_VER   = $NEMO_VER"
 echo "NEMO       = $NEMO"
+echo "XIOS_VERSION = $XIOS_VERSION"
 echo "XIOS_DIR   = $XIOS_DIR"
 echo "CDIR       = $CDIR"
 echo "TDIR       = $TDIR"

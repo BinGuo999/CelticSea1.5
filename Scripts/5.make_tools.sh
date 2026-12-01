@@ -29,18 +29,20 @@ cp $gituhb_download/CS1.5_NEMO_support/DOMAINcfg_src/dom_oce.f90 $TDIR/DOMAINcfg
 cp $gituhb_download/CS1.5_NEMO_support/DOMAINcfg_src/domain.f90 $TDIR/DOMAINcfg/src/domain.f90
 cp $gituhb_download/CS1.5_NEMO_support/DOMAINcfg_src/domzgr.f90 $TDIR/DOMAINcfg/src/domzgr.f90
 
-# Apply the WEIGHTS patches once to fresh sources.
-# Comment out the patch commands when recompiling patched sources.
-cd $NEMO/tools/WEIGHTS/src
-patch -b < $gituhb_download/CS1.5_NEMO_support/tool_patch_files/scripinterp_mod.patch
-patch -b < $gituhb_download/CS1.5_NEMO_support/tool_patch_files/scripinterp.patch
-patch -b < $gituhb_download/CS1.5_NEMO_support/tool_patch_files/scrip.patch
-patch -b < $gituhb_download/CS1.5_NEMO_support/tool_patch_files/scripshape.patch
-patch -b < $gituhb_download/CS1.5_NEMO_support/tool_patch_files/scripgrid.patch
+PATCH_DIR=$gituhb_download/CS1.5_NEMO_support/tool_patch_files
 
-# Use standard Fortran command-line routines for the GNU compiler.
-cd $NEMO/tools
-patch -b < $gituhb_download/CS1.5_NEMO_support/tool_patch_files/command_arguments.patch
+# Apply the patches once to freshly downloaded sources.
+cd "$TDIR/WEIGHTS/src"
+# -b creates backup files; -p0 preserves the paths written in each patch
+patch -b -p0 < "$PATCH_DIR/scripinterp_mod.patch"
+patch -b -p0 < "$PATCH_DIR/scripinterp.patch"
+patch -b -p0 < "$PATCH_DIR/scrip.patch"
+patch -b -p0 < "$PATCH_DIR/scripshape.patch"
+patch -b -p0 < "$PATCH_DIR/scripgrid.patch"
+
+# This patch uses paths relative to tools/.
+cd "$TDIR"
+patch -b -p0 < "$PATCH_DIR/command_arguments.patch"
 
 # And finally compile the NEMO tools.
 cd $NEMO/tools
