@@ -1,0 +1,20 @@
+site_name: Celtic Sea 1.5 km NEMO Model
+site_url: https://binguo999.github.io/CelticSea1.5/
+repo_url: https://github.com/BinGuo999/CelticSea1.5
+
+theme:
+  name: readthedocs
+
+nav:
+  - Home: index.md
+  - Model building:
+      - 01. XIOS compilation: 01.-XIOS-compilation.md
+      - 02. Compile NEMO: 02.-Compile-NEMO.md
+      - 03. NEMO tools compilation: 03.-NEMO-tools-compilation.md
+      - 04. Build domain configuration file: 04.-Build-domain-configuration-file.md
+      - 05. Lateral boundary conditions: 05.-Lateral-Boundary-Conditions.md
+      - 06. Initial condition: 06.Initial-Condition.md
+      - 07. Surface forcing: 07.Surface-Forcing.md
+      - 08. River forcing: 08.River-Forcing.md
+      - 09. Run the model: 09.-Run-the-model.md
+      - 11. Shortcut for experienced NEMO users (for NOC people): 11.-Shortcut-for-experienced-NEMO-users-(for-NOC-people).md
